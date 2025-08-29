@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Smile Dental Clinic</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', sans-serif;
+      background: linear-gradient(135deg, #e0f7fa, #ffffff);
+      color: #333;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-height: 100vh;
+    }
+
+    /* Header */
+    header {
+      width: 100%;
+      text-align: center;
+      padding: 20px 10px;
+      background: white;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+      position: sticky;
+      top: 0;
+      z-index: 200;
+    }
+    .clinic-name {
+      font-size: 28px;
+      font-weight: bold;
+      background: linear-gradient(90deg, #009688, #26c6da);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+    }
+    .doctor-name {
+      margin-top: 5px;
+      font-size: 16px;
+      font-style: italic;
+      color: #444;
+    }
+
+    /* Cards */
+    .card {
+      background: white;
+      padding: 25px;
+      border-radius: 15px;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+      width: 100%;
+      max-width: 420px;
+      margin: 20px;
+      opacity: 0;
+      transform: scale(0.9);
+      transition: opacity 0.4s ease, transform 0.4s ease;
+    }
+    .card.active {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    h2, h3 { text-align: center; margin-bottom: 15px; }
+    input, textarea, button {
+      width: 100%;
+      padding: 10px;
+      margin: 6px 0;
+      border-radius: 8px;
+      border: 1px solid #ccc;
+      outline: none;
+      font-size: 14px;
+    }
+    textarea { resize: none; }
+    button {
+      background: #009688;
+      color: #fff;
+      font-weight: bold;
+      cursor: pointer;
+      transition: 0.3s;
+      border: none;
+    }
+    button:hover { background: #00796b; }
+    .hidden { display: none !important; }
+
+    /* Navbar */
+    .navbar {
+      width: 100%;
+      background: #f1f1f1;
+      padding: 10px 15px;
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      border-bottom: 1px solid #ddd;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+    }
+    .profile {
+      position: relative;
+      display: inline-block;
+    }
+    .profile button {
+      background: #009688;
+      border-radius: 20px;
+      padding: 8px 15px;
+    }
+    .dropdown {
+      display: none;
+      position: absolute;
+      right: 0;
+      top: 40px;
+      background: white;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+      z-index: 100;
+      min-width: 150px;
+    }
+    .dropdown button {
+      width: 100%;
+      background: none;
+      color: #333;
+      border: none;
+      text-align: left;
+      padding: 10px;
+    }
+    .dropdown button:hover {
+      background: #f0f0f0;
+    }
+
+    /* Lists */
+    .list { margin-top: 10px; }
+    .item {
+      background: #f7f9fc;
+      padding: 10px;
+      border-radius: 8px;
+      margin: 5px 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 14px;
+    }
+    .item button {
+      padding: 4px 8px;
+      font-size: 12px;
+      margin-left: 5px;
+    }
+
+    @media(max-width:600px){
+      body {padding:10px;}
+      .clinic-name {font-size: 22px;}
+      .doctor-name {font-size: 14px;}
+      .card {margin: 10px; padding: 20px;}
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="clinic-name">Smile Dental Clinic</div>
+    <div class="doctor-name">Dr. Naseem Abbas (FCPS)</div>
+  </header>
+
+  <!-- Login Card -->
+  <div id="loginCard" class="card active">
+    <h2>Login</h2>
+    <input type="text" id="loginId" placeholder="Username">
+    <input type="password" id="loginPass" placeholder="Password">
+    <button onclick="login()">Login</button>
+  </div>
+
+  <!-- Navbar -->
+  <div id="navbar" class="navbar hidden">
+    <div class="profile">
+      <button onclick="toggleDropdown()">👤 <span id="profileName"></span></button>
+      <div class="dropdown" id="dropdownMenu">
+        <button onclick="showChangePassword()">Change Password</button>
+        <button onclick="logout()">Logout</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Admin Panel -->
+  <div id="adminPanel" class="card hidden">
+    <h2>Admin Panel</h2>
+    <h3>Create Receptionist</h3>
+    <input type="text" id="newRecId" placeholder="Receptionist Username">
+    <input type="password" id="newRecPass" placeholder="Password">
+    <button onclick="createReceptionist()">Create</button>
+    <h3>Receptionists</h3>
+    <div id="receptionistList" class="list"></div>
+  </div>
+
+  <!-- Receptionist Panel -->
+  <div id="recPanel" class="card hidden">
+    <h2>Receptionist Panel</h2>
+    <h3>Add Patient</h3>
+    <input type="text" id="pName" placeholder="Patient Name *">
+    <input type="number" id="pAge" placeholder="Age (Optional)">
+    <input type="text" id="pAddr" placeholder="Address (Optional)">
+    <textarea id="pDetails" placeholder="Details (Optional)"></textarea>
+    <button onclick="addPatient()">Add Patient</button>
+    <h3>Search Patient</h3>
+    <input type="text" id="searchBox" placeholder="Search by Name" onkeyup="searchPatient()">
+    <div id="patientList" class="list"></div>
+  </div>
+
+  <!-- Change Password Panel -->
+  <div id="changePassPanel" class="card hidden">
+    <h2>Change Password</h2>
+    <input type="password" id="oldPass" placeholder="Old Password">
+    <input type="password" id="newPass" placeholder="New Password">
+    <button onclick="changePassword()">Update Password</button>
+  </div>
+
+  <script>
+    let currentUser = null;
+
+    // Initial users
+    if(!localStorage.getItem("users")){
+      localStorage.setItem("users", JSON.stringify([
+        {id:"Admin", pass:"Admin@123", role:"admin"}
+      ]));
+    }
+    if(!localStorage.getItem("patients")){
+      localStorage.setItem("patients", JSON.stringify([]));
+    }
+
+    function showCard(id){
+      document.querySelectorAll(".card").forEach(c=>{
+        c.classList.add("hidden");
+        c.classList.remove("active");
+      });
+      const el = document.getElementById(id);
+      if(el){
+        el.classList.remove("hidden");
+        setTimeout(()=>el.classList.add("active"), 50);
+      }
+    }
+
+    function login(){
+      let id = document.getElementById("loginId").value.trim();
+      let pass = document.getElementById("loginPass").value.trim();
+      let users = JSON.parse(localStorage.getItem("users"));
+      let user = users.find(u=>u.id===id && u.pass===pass);
+      if(user){
+        currentUser = user;
+        document.getElementById("profileName").innerText = user.id;
+        document.getElementById("navbar").classList.remove("hidden");
+        if(user.role==="admin"){
+          showCard("adminPanel");
+          renderReceptionists();
+        } else {
+          showCard("recPanel");
+          renderPatients();
+        }
+        document.getElementById("loginCard").classList.add("hidden");
+      } else {
+        alert("Invalid credentials");
+      }
+    }
+
+    function toggleDropdown(){
+      let d = document.getElementById("dropdownMenu");
+      d.style.display = d.style.display==="block"?"none":"block";
+    }
+
+    function logout(){
+      currentUser = null;
+      document.getElementById("navbar").classList.add("hidden");
+      showCard("loginCard");
+    }
+
+    function showChangePassword(){
+      showCard("changePassPanel");
+    }
+
+    function changePassword(){
+      let oldP = document.getElementById("oldPass").value;
+      let newP = document.getElementById("newPass").value;
+      if(!currentUser) return;
+      let users = JSON.parse(localStorage.getItem("users"));
+      let user = users.find(u=>u.id===currentUser.id);
+      if(user.pass!==oldP){ alert("Old password incorrect"); return; }
+      user.pass = newP;
+      localStorage.setItem("users", JSON.stringify(users));
+      alert("Password updated!");
+      logout();
+    }
+
+    function createReceptionist(){
+      let id = document.getElementById("newRecId").value.trim();
+      let pass = document.getElementById("newRecPass").value.trim();
+      if(!id||!pass){ alert("Fill all"); return; }
+      let users = JSON.parse(localStorage.getItem("users"));
+      if(users.some(u=>u.id===id)){ alert("ID exists"); return; }
+      users.push({id, pass, role:"rec"});
+      localStorage.setItem("users", JSON.stringify(users));
+      renderReceptionists();
+    }
+
+    function renderReceptionists(){
+      let list = document.getElementById("receptionistList");
+      list.innerHTML="";
+      let users = JSON.parse(localStorage.getItem("users"));
+      users.filter(u=>u.role==="rec").forEach(u=>{
+        let div=document.createElement("div");
+        div.className="item";
+        div.innerHTML=`${u.id} (Pass: ${u.pass}) 
+          <span>
+            <button onclick="deleteRec('${u.id}')">❌</button>
+          </span>`;
+        list.appendChild(div);
+      });
+    }
+    function deleteRec(id){
+      let users = JSON.parse(localStorage.getItem("users"));
+      users = users.filter(u=>u.id!==id);
+      localStorage.setItem("users", JSON.stringify(users));
+      renderReceptionists();
+    }
+
+    function addPatient(){
+      let n=document.getElementById("pName").value.trim();
+      let a=document.getElementById("pAge").value.trim();
+      let addr=document.getElementById("pAddr").value.trim();
+      let d=document.getElementById("pDetails").value.trim();
+      if(!n){ alert("Name required"); return; }
+      let pts=JSON.parse(localStorage.getItem("patients"));
+      pts.push({name:n, age:a, addr:addr, details:d});
+      localStorage.setItem("patients", JSON.stringify(pts));
+      renderPatients();
+    }
+
+    function renderPatients(filter=""){
+      let list=document.getElementById("patientList");
+      list.innerHTML="";
+      let pts=JSON.parse(localStorage.getItem("patients"));
+      pts.filter(p=>p.name.toLowerCase().includes(filter.toLowerCase())).forEach((p,i)=>{
+        let div=document.createElement("div");
+        div.className="item";
+        div.innerHTML=`${p.name} (${p.age||'--'}) 
+          <span>
+            <button onclick="editPatient(${i})">✏️</button>
+            <button onclick="delPatient(${i})">❌</button>
+          </span>`;
+        list.appendChild(div);
+      });
+    }
+    function searchPatient(){
+      let q=document.getElementById("searchBox").value;
+      renderPatients(q);
+    }
+    function delPatient(i){
+      let pts=JSON.parse(localStorage.getItem("patients"));
+      pts.splice(i,1);
+      localStorage.setItem("patients", JSON.stringify(pts));
+      renderPatients();
+    }
+    function editPatient(i){
+      let pts=JSON.parse(localStorage.getItem("patients"));
+      let p=pts[i];
+      let n=prompt("Edit Name",p.name);
+      if(!n) return;
+      let a=prompt("Edit Age",p.age);
+      let addr=prompt("Edit Address",p.addr);
+      let d=prompt("Edit Details",p.details);
+      pts[i]={name:n, age:a, addr:addr, details:d};
+      localStorage.setItem("patients", JSON.stringify(pts));
+      renderPatients();
+    }
+  </script>
+</body>
+</html>
